@@ -56,7 +56,18 @@ def predict_home_price():
         bath = int(data['bath'])
         balcony = int(data['balcony'])
 
+        # Reject physically impossible combinations
+        min_sqft_per_bhk = 150
+        if total_sqft < bhk * min_sqft_per_bhk:
+            return jsonify({
+                'error': f'Total area too small for {bhk} BHK. Minimum recommended: {bhk * min_sqft_per_bhk} sq ft.'
+            }), 400
+
         estimated_price = predict_price(location, total_sqft, bath, bhk, balcony)
+
+        # Safety clamp: price should never be negative
+        estimated_price = max(1.0, estimated_price)
+
         return jsonify({'estimated_price': estimated_price})
     except Exception as e:
         return jsonify({'error': str(e)}), 400

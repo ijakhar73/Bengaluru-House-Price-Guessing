@@ -478,8 +478,9 @@
         showError('Please fill in all fields before estimating.');
         return;
       }
-      if (parseFloat(sqft) < 100) {
-        showError('Area must be at least 100 sq ft.');
+      const minSqft = parseInt(bhk) * 150;
+      if (parseFloat(sqft) < minSqft) {
+        showError(`Area too small for ${bhk} BHK. Please enter at least ${minSqft} sq ft.`);
         return;
       }
 
