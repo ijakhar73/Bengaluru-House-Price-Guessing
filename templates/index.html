@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bangalore Home Price Estimator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --cream: #f5f0e8;
+      --warm-white: #faf8f4;
+      --clay: #c4693a;
+      --clay-light: #d4835a;
+      --ink: #1a1612;
+      --ink-soft: #4a3f35;
+      --ink-muted: #8a7a6e;
+      --border: #e0d8cc;
+      --shadow: rgba(26,22,18,0.08);
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--warm-white);
+      color: var(--ink);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+    }
+
+    /* ── BACKGROUND TEXTURE ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 20% 10%, rgba(196,105,58,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 85% 80%, rgba(196,105,58,0.04) 0%, transparent 55%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .page-wrapper {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 60px 24px 80px;
+    }
+
+    /* ── HEADER ── */
+    header {
+      text-align: center;
+      margin-bottom: 56px;
+      animation: fadeDown 0.8s ease both;
+    }
+
+    .city-label {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--clay);
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-family: 'DM Sans', sans-serif;
+      font-size: clamp(32px, 5vw, 52px);
+      font-weight: 600;
+      line-height: 1.15;
+      color: var(--ink);
+      letter-spacing: -0.5px;
+    }
+
+    h1 em {
+      font-style: normal;
+      color: var(--clay);
+    }
+
+    .subtitle {
+      margin-top: 16px;
+      font-size: 14px;
+      color: var(--ink-muted);
+      letter-spacing: 0.2px;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 48px 52px;
+      width: 100%;
+      max-width: 620px;
+      box-shadow: 0 4px 40px var(--shadow);
+      animation: fadeUp 0.9s 0.15s ease both;
+    }
+
+    /* ── FORM GRID ── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px 28px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    select, input[type="number"] {
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--warm-white);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 16px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      width: 100%;
+    }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238a7a6e' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 40px;
+      cursor: pointer;
+    }
+
+    select:focus, input[type="number"]:focus {
+      border-color: var(--clay);
+      box-shadow: 0 0 0 3px rgba(196,105,58,0.12);
+    }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { opacity: 0; }
+
+    /* ── DIVIDER ── */
+    .divider {
+      grid-column: 1 / -1;
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 4px 0;
+    }
+
+    /* ── BUTTON ── */
+    .btn-estimate {
+      grid-column: 1 / -1;
+      margin-top: 8px;
+      background: var(--clay);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 16px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-estimate:hover {
+      background: var(--clay-light);
+      box-shadow: 0 6px 20px rgba(196,105,58,0.3);
+      transform: translateY(-1px);
+    }
+
+    .btn-estimate:active { transform: translateY(0); }
+
+    .btn-estimate.loading .btn-text { opacity: 0; }
+    .btn-estimate .spinner {
+      position: absolute; inset: 0;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .btn-estimate.loading .spinner { opacity: 1; }
+
+    .spinner svg {
+      animation: spin 0.8s linear infinite;
+      width: 20px; height: 20px;
+    }
+
+    /* ── RESULT ── */
+    .result-box {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, var(--cream) 0%, #ede8de 100%);
+      border: 1px solid rgba(196,105,58,0.2);
+      border-radius: 14px;
+      padding: 28px 24px;
+      text-align: center;
+      display: none;
+      animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    .result-box.visible { display: block; }
+
+    .result-label {
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+    }
+
+    .result-price {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 36px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .result-price .rupee {
+      font-size: 28px;
+      color: var(--clay);
+      margin-right: 2px;
+      font-weight: 500;
+    }
+
+    .result-unit {
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-top: 8px;
+    }
+
+    .result-error {
+      grid-column: 1 / -1;
+      background: #fff3f0;
+      border: 1px solid #f5c0b0;
+      border-radius: 14px;
+      padding: 16px 20px;
+      font-size: 14px;
+      color: #c0392b;
+      text-align: center;
+      display: none;
+    }
+    .result-error.visible { display: block; }
+
+    /* ── FOOTER ── */
+    footer {
+      margin-top: 48px;
+      width: 100%;
+      max-width: 620px;
+      animation: fadeUp 1s 0.3s ease both;
+    }
+
+    .footer-inner {
+      border-top: 1px solid var(--border);
+      padding-top: 24px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px 32px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .footer-block { display: flex; flex-direction: column; gap: 4px; }
+
+    .footer-heading {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-bottom: 2px;
+    }
+
+    .footer-inner a {
+      color: var(--clay);
+      text-decoration: none;
+    }
+    .footer-inner a:hover { text-decoration: underline; }
+
+    .footer-copy {
+      grid-column: 1 / -1;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      margin-top: 4px;
+      font-size: 11px;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    @media (max-width: 520px) {
+      .footer-inner { grid-template-columns: 1fr; }
+      .footer-copy { grid-column: 1; }
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 520px) {
+      .card { padding: 36px 28px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: 1; }
+      .btn-estimate { grid-column: 1; }
+      .result-box, .result-error { grid-column: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrapper">
+
+    <header>
+      <p class="city-label">Bengaluru · Real Estate</p>
+      <h1>Estimate Your<br/><em>Home Price</em></h1>
+      <p class="subtitle">Instant predictions powered by machine learning</p>
+    </header>
+
+    <div class="card">
+      <div class="form-grid">
+
+        <!-- Location -->
+        <div class="field full">
+          <label for="location">Location</label>
+          <select id="location">
+            <option value="" disabled selected>Select a neighbourhood…</option>
+          </select>
+        </div>
+
+        <!-- Sqft -->
+        <div class="field full">
+          <label for="sqft">Total Area (sq ft)</label>
+          <input type="number" id="sqft" placeholder="e.g. 1200" min="100" max="50000" />
+        </div>
+
+        <hr class="divider" />
+
+        <!-- BHK -->
+        <div class="field">
+          <label for="bhk">Bedrooms (BHK)</label>
+          <select id="bhk">
+            <option value="" disabled selected>—</option>
+            <option>1</option><option>2</option><option>3</option>
+            <option>4</option><option>5</option><option>6</option>
+          </select>
+        </div>
+
+        <!-- Bath -->
+        <div class="field">
+          <label for="bath">Bathrooms</label>
+          <select id="bath">
+            <option value="" disabled selected>—</option>
+            <option>1</option><option>2</option><option>3</option>
+            <option>4</option><option>5</option><option>6</option>
+          </select>
+        </div>
+
+        <!-- Balcony -->
+        <div class="field full">
+          <label for="balcony">Balconies</label>
+          <select id="balcony">
+            <option value="" disabled selected>—</option>
+            <option>0</option><option>1</option><option>2</option><option>3</option>
+          </select>
+        </div>
+
+        <!-- Result -->
+        <div class="result-box" id="resultBox">
+          <p class="result-label">Estimated Price</p>
+          <p class="result-price" id="resultPrice"><span class="rupee">₹</span><span id="priceVal">—</span></p>
+          <p class="result-unit" id="priceUnit"></p>
+        </div>
+
+        <div class="result-error" id="errorBox"></div>
+
+        <!-- Button -->
+        <button class="btn-estimate" id="estimateBtn" onclick="estimatePrice()">
+          <span class="btn-text">Estimate Price</span>
+          <span class="spinner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round">
+              <path d="M12 2a10 10 0 0 1 10 10"/>
+            </svg>
+          </span>
+        </button>
+
+      </div>
+    </div>
+
+    <footer>
+      <div class="footer-inner">
+        <div class="footer-block">
+          <span class="footer-heading">Made By</span>
+          <span>Ishaan &nbsp;·&nbsp; Jatin &nbsp;·&nbsp; Jaskirat</span>
+        </div>
+        <div class="footer-block">
+          <span class="footer-heading">Model</span>
+          <span>Linear Regression &nbsp;·&nbsp; R² ≈ 0.87</span>
+        </div>
+        <div class="footer-block">
+          <span class="footer-heading">Dataset</span>
+          <a href="https://www.kaggle.com/datasets/amitabhajoy/bengaluru-house-price-data" target="_blank" rel="noopener">
+            Bengaluru House Price Data — Kaggle ↗
+          </a>
+        </div>
+        <div class="footer-block">
+          <span class="footer-heading">Tech Stack</span>
+          <span>Python &nbsp;·&nbsp; scikit-learn &nbsp;·&nbsp; Flask</span>
+        </div>
+        <div class="footer-copy">
+          Trained on ~13,000 Bengaluru property listings &nbsp;·&nbsp; Prices are estimates only
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    // ── Load locations on page load ──────────────────────────────────────
+    async function loadLocations() {
+      try {
+        const res = await fetch('/get_location_names');
+        const data = await res.json();
+        const sel = document.getElementById('location');
+        data.locations.forEach(loc => {
+          const opt = document.createElement('option');
+          opt.value = loc;
+          opt.textContent = loc;
+          sel.appendChild(opt);
+        });
+      } catch (e) {
+        console.error('Could not load locations:', e);
+      }
+    }
+
+    // ── Estimate price ───────────────────────────────────────────────────
+    async function estimatePrice() {
+      const location = document.getElementById('location').value;
+      const sqft     = document.getElementById('sqft').value;
+      const bhk      = document.getElementById('bhk').value;
+      const bath     = document.getElementById('bath').value;
+      const balcony  = document.getElementById('balcony').value;
+
+      // Hide previous results
+      document.getElementById('resultBox').classList.remove('visible');
+      document.getElementById('errorBox').classList.remove('visible');
+
+      // Validate
+      if (!location || !sqft || !bhk || !bath || balcony === '') {
+        showError('Please fill in all fields before estimating.');
+        return;
+      }
+      if (parseFloat(sqft) < 100) {
+        showError('Area must be at least 100 sq ft.');
+        return;
+      }
+
+      const btn = document.getElementById('estimateBtn');
+      btn.classList.add('loading');
+      btn.disabled = true;
+
+      try {
+        const res = await fetch('/predict_home_price', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            location, total_sqft: parseFloat(sqft),
+            bhk: parseInt(bhk), bath: parseInt(bath), balcony: parseInt(balcony)
+          })
+        });
+
+        const data = await res.json();
+
+        if (data.error) {
+          showError('Prediction failed: ' + data.error);
+        } else {
+          showResult(data.estimated_price);
+        }
+      } catch (e) {
+        showError('Could not reach the server. Is it running?');
+      } finally {
+        btn.classList.remove('loading');
+        btn.disabled = false;
+      }
+    }
+
+    function showResult(price) {
+      const lakh = price;        // model outputs in lakhs
+      const crore = lakh / 100;
+      let display, unit;
+
+      if (crore >= 1) {
+        display = crore.toFixed(2);
+        unit = `${lakh.toFixed(2)} Lakhs  ·  ${crore.toFixed(2)} Crores`;
+      } else {
+        display = lakh.toFixed(2);
+        unit = `${lakh.toFixed(2)} Lakhs`;
+      }
+
+      document.getElementById('priceVal').textContent = crore >= 1
+        ? crore.toFixed(2) + ' Cr'
+        : lakh.toFixed(2) + ' L';
+      document.getElementById('priceUnit').textContent = unit;
+      document.getElementById('resultBox').classList.add('visible');
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('errorBox');
+      el.textContent = msg;
+      el.classList.add('visible');
+    }
+
+    loadLocations();
+
+    // Allow Enter key to submit
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Enter') estimatePrice();
+    });
+  </script>
+</body>
+</html>
